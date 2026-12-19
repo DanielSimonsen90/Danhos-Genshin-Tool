@@ -1,0 +1,14 @@
+.recommended-set-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25em;
+
+  >p {
+    margin: 0;
+  }
+
+  &__pieces {
+    font-size: .85em;
+  }
+}

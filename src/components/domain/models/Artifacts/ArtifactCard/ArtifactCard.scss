@@ -71,6 +71,11 @@
   }
 }
 
+.character-card .artifact-card :is(h1, h2, h3, h4) {
+  background: none;
+  -webkit-text-fill-color: currentcolor;
+}
+
 .artifacts-list-item {
   padding: .5em;
   border-radius: .5em;
@@ -81,16 +86,40 @@
 a.artifact-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding-bottom: 1.5em;
+  align-items: stretch;
+  gap: .75em;
+  padding: .75em;
 
   >header {
-    display: flex;
-    justify-items: center;
-    gap: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .75em;
+  }
+
+  .artifact-card__details {
+    height: auto;
+    min-width: 0;
+    justify-content: center;
+    gap: .25em;
   }
 
   .artifact-card__name {
     flex-direction: column;
+    align-items: flex-start;
+    gap: .25em;
+    font-size: 1.15rem;
+    line-height: 1.2;
+  }
+
+  .artifact-card__name-text {
+    display: block;
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+
+  >.artifact-content {
+    padding-top: .75em;
+    border-top: 1px solid var(--background-secondary--muted);
   }
 }
