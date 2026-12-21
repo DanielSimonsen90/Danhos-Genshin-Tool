@@ -9,5 +9,6 @@ export default function Character() {
     showCharacterPlaystyle
     showSignatureWeapon
     showRecommendedWeapons
+    showRecommendedArtifactSets
   />} />;
 }
