@@ -8,6 +8,7 @@ import { IS_DEVELOPMENT_ENVIRONMENT } from '@/common/constants/dev';
 import { IMAGE_PROVIDERS } from '@/common/constants/image-providers';
 import { Character } from '@/common/models';
 import { getTalentImageRequest } from '@/common/functions/talent-images';
+import { getMaterialImageRequest } from '@/common/functions/material-images';
 
 const { paimonMoe, sunderarmor, genshinTrack } = IMAGE_PROVIDERS;
 const LOCAL_PATH = '../assets/images';
@@ -77,14 +78,8 @@ export const ImageService = new class ImageService extends BaseService<string> {
   }
 
   public getMaterialImage(name: string): string {
-    const fileName = snakeCaseFromCamelCase(name);
-
-    if (name.includes('Billet')) return this.locate(`materials/billets/${fileName}.webp`);
-    else if (name.includes('Artificed Spare Clockwork Component - ')) return this.locate(`materials/drops/${fileName}.webp`);
-    else if (name === 'Dream Solvent') return this.locate('materials/drops/dream_solvent.webp');
-
-    const itemName = withoutQuotes(fileName).toLowerCase().replace(/-/g, '_');
-    return this.locate(`materials/${itemName}.webp`, [`${paimonMoe}/items/${itemName}.png`]);
+    const { relativePath, sources } = getMaterialImageRequest(name);
+    return this.locate(relativePath, sources);
   }
   public getMobImage(name: string): string {
     return this.locate(`mobs/${snakeCaseFromCamelCase(name).replace(/[,:"]/g, '').toLowerCase()}.webp`);

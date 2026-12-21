@@ -1,16 +1,11 @@
-import { promises as fs } from 'fs';
 import path from 'path';
-import sharp from 'sharp';
 import * as CharacterData from '../src/data/characters';
 import { Character } from '../src/common/models';
 import { getTalentImageRequest } from '../src/common/functions/talent-images';
-import { TRUSTED_IMAGE_HOSTS } from '../src/common/constants/image-providers';
+import { downloadImage, exists, IMAGES_DIRECTORY } from './image-downloads';
 import type { TalentType } from '../src/common/types';
 
-const IMAGES_DIRECTORY = path.resolve(__dirname, '..', 'src', 'assets', 'images');
 const TALENT_TYPES: Array<TalentType> = ['Normal/Press', 'Skill/Ability', 'Burst/Ult'];
-const BROWSER_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
-const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 
 const args = new Set(process.argv.slice(2));
 const showSources = args.has('--sources');
@@ -22,8 +17,6 @@ type MissingImage = {
   relativePath: string;
   sources: Array<string>;
 };
-
-const exists = (filePath: string) => fs.access(filePath).then(() => true, () => false);
 
 const findMissingImages = async (characters: Array<Character>) => {
   const checked = new Map<string, boolean>();
@@ -43,57 +36,6 @@ const findMissingImages = async (characters: Array<Character>) => {
   }
 
   return { missing, checkedFiles: checked.size };
-};
-
-const sniffMimeType = (data: Buffer) => {
-  if (data.subarray(0, 4).equals(PNG_SIGNATURE)) return 'png';
-  else if (data.toString('ascii', 0, 4) === 'RIFF' && data.toString('ascii', 8, 12) === 'WEBP') return 'webp';
-  return null;
-};
-
-const downloadFromSource = async (source: string) => {
-  const url = new URL(source);
-  if (url.protocol !== 'https:' || !TRUSTED_IMAGE_HOSTS.includes(url.host)) {
-    console.warn(`    Skipped untrusted source ${source}`);
-    return null;
-  }
-
-  try {
-    const response = await fetch(source, {
-      headers: { 'User-Agent': BROWSER_USER_AGENT, 'Accept': 'image/png,image/webp', 'Referer': `${url.origin}/` },
-    });
-    if (!response.ok) {
-      console.warn(`    ${source} responded ${response.status}`);
-      return null;
-    }
-
-    const data = Buffer.from(await response.arrayBuffer());
-    const format = sniffMimeType(data);
-    if (!format) {
-      console.warn(`    ${source} returned a non-image`);
-      return null;
-    }
-
-    return format === 'webp' ? data : sharp(data).webp({ quality: 90, alphaQuality: 100 }).toBuffer();
-  } catch (error) {
-    console.warn(`    ${source} failed: ${error instanceof Error ? error.message : error}`);
-    return null;
-  }
-};
-
-const downloadImage = async ({ relativePath, sources }: Pick<MissingImage, 'relativePath' | 'sources'>) => {
-  for (const source of sources) {
-    const data = await downloadFromSource(source);
-    if (!data) continue;
-
-    const filePath = path.join(IMAGES_DIRECTORY, relativePath);
-    await fs.mkdir(path.dirname(filePath), { recursive: true });
-    await fs.writeFile(filePath, data);
-    console.log(`  + ${relativePath} <- ${source}`);
-    return true;
-  }
-
-  return false;
 };
 
 const downloadMissingImages = async (missing: Array<MissingImage>) => {

@@ -30,6 +30,7 @@ export default function ArtifactPage() {
           showCraftable 
           showRegion
           showCharacterSets 
+          showRecommendedCharacters
           showDomainList
 
           showDomainRewards 

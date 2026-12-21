@@ -1,7 +1,7 @@
 {
   "name": "danhos-genshin-tool",
   "productName": "Danho's Genshin Tool",
-  "version": "2.2.7",
+  "version": "2.2.8",
   "description": "Danho's Genshin Tool to help you manage your artifacts and plan your characters",
   "main": ".webpack/main",
   "scripts": {
@@ -12,8 +12,10 @@
     "make": "electron-forge make",
     "publish": "electron-forge publish",
     "lint": "eslint --ext .ts,.tsx .",
-    "images:mobs": "ts-node scripts/fetch-mob-images.ts",
-    "images:talents": "ts-node -r tsconfig-paths/register scripts/check-talent-images.ts",
+    "images:webp": "ts-node scripts/convert-pngs-to-webp.ts",
+    "images:mobs":"ts-node scripts/fetch-mob-images.ts",
+    "images:materials": "ts-node -r tsconfig-paths/register scripts/check-material-images.ts",
+    "images:talents":"ts-node -r tsconfig-paths/register scripts/check-talent-images.ts",
     "postinstall": "patch-package"
   },
   "devDependencies": {

@@ -12,6 +12,7 @@ import Separator from "@/components/common/Separator";
 import CharacterPlaystyle from "../CharacterPlaystyle";
 import { MaterialCard } from "../../Material";
 import RecommendedWeapons from "../RecommendedWeapons";
+import RecommendedArtifactSets from "../RecommendedArtifactSets";
 
 type ChildrenProps = {
   character: Character;
@@ -27,6 +28,7 @@ export interface Props extends BaseModelCardProps {
   showAscensionSection?: boolean;
   showCharacterPlaystyle?: boolean;
   showRecommendedWeapons?: boolean;
+  showRecommendedArtifactSets?: boolean;
   showSignatureWeapon?: boolean;
   children?: Functionable<React.ReactNode, [props: ChildrenProps]>;
 }
@@ -38,6 +40,7 @@ export default function CharacterCard({
   showCharacterPlaystyle,
   showSignatureWeapon,
   showRecommendedWeapons,
+  showRecommendedArtifactSets,
   children,
   ...props
 }: Props) {
@@ -55,6 +58,12 @@ export default function CharacterCard({
     ];
     return keys.map(key => [key, character.ascension[key]] as const);
   }, [character, showAscensionSection]);
+  const suggestedArtifactSets = (
+    <RecommendedArtifactSets
+      character={character}
+      showRecommendedArtifactSets={showRecommendedArtifactSets}
+    />
+  );
   const resolvedChildren = useMemo(() => (
     typeof children === 'function' ? children({ character }) : children
   ), [children, character]);
@@ -126,8 +135,10 @@ export default function CharacterCard({
             <div className="character-playstyle-wrapper">
               <h3 className="character-playstyle-wrapper__title">Playstyle</h3>
               <CharacterPlaystyle character={character} showRecommendedArtifactSets showRecommendedTalentAscension />
+              {suggestedArtifactSets}
             </div>
           )}
+          {!showCharacterPlaystyle && suggestedArtifactSets}
           <RecommendedWeapons
             character={character}
             showRecommendedWeapons={showRecommendedWeapons}

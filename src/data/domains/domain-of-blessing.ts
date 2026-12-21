@@ -247,3 +247,15 @@ export const InvertedGlacier = new DomainOfBlessing(
   },
   'Snezhnaya',
 );
+
+export const ShadowTarnishedScars = new DomainOfBlessing(
+  `Shadow-Tarnished Scars`,
+  `In the years before unforgivable folly had plunged every dream into darkness, the pure and untained still spoke of, believed in, and dreamed of a happier tomorrow, one without sorrow, tears, or pain. But happiness has no tomorrow. It has neither past nor future. In the end, the weak soul who had once carried that dream in their heart turned their back on the greatest ideal they had sworn to shoulder together, and alone tasted the bitter fruit of regret.`,
+  {
+    1: `(Cryo/Electro/Anemo)`,
+    2: `(Cryo/Electro/Anemo)`,
+    3: `Stellar Glimmer reactions deal 40% more reaction DMG and gain 20% attack within 10s of triggering such reactions. (Cryo/Electro/Anemo)`,
+    4: `Stellar Glimmer reactions deal 40% more reaction DMG and gain 20% attack within 10s of triggering such reactions. (Cryo/Electro/Anemo)`,
+  },
+  'Snezhnaya',
+);

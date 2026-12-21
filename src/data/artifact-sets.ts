@@ -1,22 +1,21 @@
-import { TalentType, Rarity, Reaction } from "../common/types";
-import { ArtifactSet, Character, CharacterArtifactSet } from "../common/models";
+import { Rarity, Reaction } from "../common/types";
+import { ArtifactSet, Character } from "../common/models";
 import * as Domains from './domains/domain-of-blessing';
 
 const threeStar = 5;
 const fourStar = 10;
 const multiplier = 15;
+const critModifier = (modification: number) => 5 + (modification / 2);
 
-const isPhysicalFavored = (character: Character, artifactSet: CharacterArtifactSet) => (
-  ['Normal/Press', 'Charged/Hold', 'Plunging/Hold'] as TalentType[]
-).some(abilityType => character.playstyle?.talentPriorities.includes(abilityType)
-  && character.playstyle?.recommendedArtifactSets.includes(artifactSet)
+const isPhysicalFavored = (character: Character) => (
+  character.playstyle?.prioritizesTalents('Normal/Press', 'Charged/Hold', 'Plunging/Press') ?? false
 );
 
 const getReactionModifier = (character: Character, ...reactions: Array<Reaction>) => {
   if (character.playstyle?.wantsToTrigger(character, ...reactions)) return multiplier * 2;
   else if (character.canTrigger(...reactions)) return multiplier;
   return 0;
-}
+};
 
 // #region A-G
 
@@ -30,12 +29,17 @@ export const ADayCarvedFromRisingWinds = new ArtifactSet(
   "After NA/CA/Skill/Burst hit opponent, gain Blessing of Pastoral Winds for 6s: ATK +25%. If equipping character completed Witch's Homework, Blessing of Pastoral Winds upgraded to Resolve of Pastoral Winds; CRIT Rate of character additional +20%. Can be triggered off-field.",
   Rarity.Legendary,
   [Domains.MoonchildsTreasure.name],
-  false,
+  true,
   (c, set) => {
     let value = 0;
-    if (c.playstyle?.talentStats.includes('ATK')) value += multiplier;
-    if (set.pieces === 4 && !c.playstyle?.onField) value += multiplier;
-    if (c.bonusAbilities.toString().includes('Hexerei Able')) value += multiplier;
+    if (c.playstyle?.needsStat('ATK')) value += multiplier;
+
+    if (set.pieces === 4) {
+      if (c.playstyle?.needsStat('ATK')) value += multiplier;
+      if (c.bonusAbilities.toString().includes('Hexerei Able')) value += multiplier;
+      if (!c.playstyle?.onField) value += multiplier;
+    }
+
     return value;
   }
 );
@@ -51,7 +55,7 @@ export const Adventurer = new ArtifactSet(
   Rarity.Rare,
   [Domains.MidsummerCourtyard.name],
   false,
-  c => c.playstyle?.talentStats.includes('HP') ? threeStar : 0
+  c => c.playstyle?.needsStat('HP') ? threeStar : 0
 );
 
 /**
@@ -65,7 +69,14 @@ export const ArchaicPetra = new ArtifactSet(
   Rarity.Legendary,
   [Domains.DomainOfGuyun.name],
   true,
-  c => c.element === 'Geo' ? multiplier : 0
+  (c, set) => {
+    let value = 0;
+
+    if (c.element === 'Geo') value += multiplier;
+    if (set.pieces === 4 && c.canTrigger('Crystallize')) value += getReactionModifier(c, 'Crystallize');
+
+    return value;
+  }
 );
 
 
@@ -75,12 +86,16 @@ export const AubadeOfMorningstarAndMoon = new ArtifactSet(
   "When equipping character is off-field, Lunar Reaction DMG +20%. When Moonsign is at least Ascendant Gleam, Lunar Reaction DMG additionally +40%. Effect cleared after character is on field for more than 3s.",
   Rarity.Legendary,
   [Domains.MoonchildsTreasure.name],
-  false,
+  true,
   (c, set) => {
     let value = 0;
 
-    if (c.playstyle?.talentStats.includes('Elemental Mastery')) value += multiplier;
-    if (set.pieces === 4 && !c.playstyle?.onField && c.bonusAbilities.includes('Increases Moonsign')) value += multiplier;
+    if (c.playstyle?.needsStat('Elemental Mastery')) value += multiplier;
+    if (set.pieces === 4 && !c.playstyle?.onField && c.bonusAbilities.includes('Increases Moonsign')) {
+      value += multiplier;
+
+      if (c.can('Off-field Damage')) value += multiplier;
+    }
 
     return value;
   }
@@ -111,7 +126,12 @@ export const BlizzardStrayer = new ArtifactSet(
   Rarity.Legendary,
   [Domains.PeakOfVindagnyr.name],
   true,
-  c => c.element === 'Cryo' ? multiplier : 0
+  (c, set) => {
+    let value = 0;
+    if (c.element === 'Cryo') value += multiplier;
+    if (set.pieces === 4 && c.canTrigger('Frozen')) value += getReactionModifier(c, 'Frozen') + critModifier(40);
+    return value;
+  }
 );
 
 /**
@@ -126,7 +146,13 @@ export const BloodstainedChivalry = new ArtifactSet(
   [Domains.ClearPoolAndMountaincavern.name],
   true,
   (c, set) => {
-    if (set.pieces === 2) return c.playstyle?.talentPriorities[0] === 'Normal/Press' || c.playstyle?.talentPriorities[0] === 'Plunging/Press' ? multiplier : 0;
+    if (set.pieces === 2) return (
+      c.playstyle?.talentPriorities[0] === 'Normal/Press'
+      || c.playstyle?.talentPriorities[0] === 'Plunging/Press'
+    )
+      ? multiplier
+      : 0;
+
     let value = 0;
     if (c.playstyle?.talentPriorities[0] === 'Charged/Hold') value += multiplier;
     if (c.playstyle?.onField) value += multiplier;
@@ -166,10 +192,14 @@ export const CelestialGift = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.playstyle?.talentStats.includes('Energy Recharge')) value += multiplier;
-    if (set.pieces === 4 && c.can('Hexerei Able')) value += multiplier;
+    if (set.pieces === 4 && c.can('Hexerei Able')) {
+      value += multiplier;
+
+      if (!c.playstyle?.onField) value += multiplier * 2; // More bonuses
+    }
     return value;
   },
-)
+);
 
 /**
  * @two Pyro DMG Bonus +15%
@@ -185,7 +215,13 @@ export const CrimsonWitchOfFlames = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.element === 'Pyro') value += multiplier;
-    if (set.pieces === 4 && c.playstyle?.onField) value += multiplier;
+
+    if (set.pieces === 4 && c.element === 'Pyro') {
+      if (c.playstyle?.onField) value += multiplier;
+      if (c.playstyle?.prioritizesTalents('Skill/Ability')) value += c.playstyle.onField ? multiplier * 2 : multiplier;
+      if (c.canTrigger('Pyro Reaction')) value += getReactionModifier(c, 'Pyro Reaction');
+    }
+
     return value;
   }
 );
@@ -203,10 +239,14 @@ export const DeepwoodMemories = new ArtifactSet(
   true,
   (c, set) => {
     let value = 0;
-    if (c.element !== 'Dendro') return 0;
+    if (c.element === 'Dendro') value += multiplier;
 
-    value += multiplier;
-    if (set.pieces === 4) value += multiplier;
+    if (set.pieces === 4) {
+      value += multiplier;
+
+      if (!c.playstyle?.onField) value += multiplier;
+    }
+    
     return value;
   }
 );
@@ -241,10 +281,17 @@ export const DesertPavilionChronicle = new ArtifactSet(
   Rarity.Legendary,
   [Domains.CityOfGold.name],
   true,
-  c => {
-    if (c.element !== 'Anemo') return 0;
-    let value = multiplier;
-    if (c.playstyle?.talentPriorities[0] === 'Charged/Hold') value += multiplier;
+  (c, set) => {
+    let value = 0;
+    if (c.element === 'Anemo') value += multiplier;
+
+    if (set.pieces === 4 && c.playstyle?.prioritizesTalents('Normal/Press', 'Charged/Hold', 'Plunging/Press')) {
+      value += multiplier;
+
+      if (c.playstyle.prioritizesTalents('Charged/Hold') || c.weapon === 'Catalyst' || c.weapon === 'Bow') value += multiplier;
+      if (c.playstyle.onField) value += multiplier;
+    }
+
     return value;
   }
 );
@@ -264,7 +311,7 @@ export const DisenchantmentInDeepShadow = new ArtifactSet(
     let value = 0;
 
     if (c.playstyle?.talentStats.includes('ATK')) value += multiplier;
-    if (set.pieces === 4 && c.canTrigger('Superconduct')) value += getReactionModifier(c, 'Superconduct');
+    if (set.pieces === 4 && c.canTrigger('Superconduct')) value += getReactionModifier(c, 'Superconduct') + critModifier(16);
 
     return value;
   },
@@ -284,7 +331,9 @@ export const EchoesOfAnOffering = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.playstyle?.talentStats.includes('ATK')) value += multiplier;
-    if (set.pieces === 4 && c.playstyle?.onField) value += multiplier;
+
+    if (set.pieces === 4 && c.playstyle?.prioritizesTalents('Normal/Press')) value += multiplier;
+    
     return value;
   }
 );
@@ -303,9 +352,60 @@ export const EmblemOfSeveredFate = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.playstyle?.talentStats.includes('Energy Recharge')) value += multiplier;
-    if (set.pieces === 4) value += multiplier;
+    if (set.pieces === 4) {
+      if (c.playstyle?.prioritizesTalents('Burst/Ult')) value += multiplier;
+      if (c.can('Off-field Damage')) value += multiplier;
+    }
     return value;
   }
+);
+
+/**
+ * @two Energy Recharge +20%
+ * @four Skill/Burst DMG +25%. May gain new blessings once the Xiao Lanterns rise high in the sky once more...
+ */
+export const EmpyreanSojourn = new ArtifactSet(
+  "Empyrean Sojourn",
+  "Energy Recharge +20%",
+  "Skill/Burst DMG +25%. May gain new blessings once the Xiao Lanterns rise high in the sky once more...",
+  Rarity.Legendary,
+  [Domains.ShadowTarnishedScars.name],
+  false,
+  (c, set) => {
+    let value = 0;
+
+    if (c.playstyle?.talentStats.includes('Energy Recharge')) value += multiplier;
+    if (set.pieces === 4 && c.playstyle?.prioritizesTalents('Skill/Ability', 'Burst/Ult')) value += multiplier;
+
+    return value;
+  },
+);
+
+/**
+ * @two ATK +18%
+ * @four Gain 1 Starspark when using NA/Skill/Burst. Max 2 stacks. While holding at least 1 Starspark, gain Undying Radiance: Cryo DMG CRIT Rate +20%; additional +20% if DMG is Stellar Glimmer reaction DMG. Lose 1 Starspark every 3s while on field. Undying Radiance ends when all Starsparks are extinguished.
+ */
+export const EpochalAdvent = new ArtifactSet(
+  "Epochal Advent",
+  "ATK +18%",
+  "Gain 1 Starspark when using NA/Skill/Burst. Max 2 stacks. While holding at least 1 Starspark, gain Undying Radiance: Cryo DMG CRIT Rate +20%; additional +20% if DMG is Stellar Glimmer reaction DMG. Lose 1 Starspark every 3s while on field. Undying Radiance ends when all Starsparks are extinguished.",
+  Rarity.Legendary,
+  [Domains.ShadowTarnishedScars.name],
+  false,
+  (c, set) => {
+    let value = 0;
+
+    if (c.playstyle?.talentStats.includes('ATK')) value += multiplier;
+    if (set.pieces === 4) {
+      if (c.element === 'Cryo') {
+        value += multiplier;
+
+        if (c.canTrigger('Stellar')) value += getReactionModifier(c, 'Stellar');
+      }
+    }
+    
+    return value;
+  },
 );
 
 /**
@@ -322,7 +422,13 @@ export const FinaleOfDeepGalleries = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.element === 'Cryo') value += multiplier;
-    if (c.playstyle?.talentPriorities[0] === 'Burst/Ult' || (c.playstyle?.talentStats.includes('Energy Recharge') && set.pieces === 4)) value += multiplier;
+    if (set.pieces === 4 && c.can('Ignores Energy') && (c.playstyle?.prioritizesTalents('Normal/Press') || c.playstyle?.onField)) {
+      value += multiplier;
+
+      if (c.playstyle.prioritizesTalents('Burst/Ult')) value += multiplier;
+      if (!c.playstyle.onField) value += multiplier;
+    }
+    
     return value;
   }
 );
@@ -343,9 +449,13 @@ export const FlowerOfParadiseLost = new ArtifactSet(
     if (c.playstyle?.talentStats.includes('Elemental Mastery')) value += multiplier;
     if (set.pieces !== 4) return value;
 
-    if (c.canTrigger('Bloom')) value += getReactionModifier(c, 'Bloom');
-    if (c.canTrigger('Hyperbloom')) value += getReactionModifier(c, 'Hyperbloom');
-    if (c.canTrigger('Burgeon')) value += getReactionModifier(c, 'Burgeon');
+    const reactions: Reaction[] = ['Bloom', 'Hyperbloom', 'Burgeon'];
+    if (reactions.some(reaction => c.canTrigger(reaction))) {
+      value += multiplier;
+
+      if (!c.playstyle?.onField) value += multiplier;
+    }
+
     return value;
   }
 );
@@ -388,9 +498,14 @@ export const Gambler = new ArtifactSet(
   false,
   (c, set) => {
     let value = 0;
-    if (c.playstyle?.talentPriorities[0] === 'Skill/Ability') value += multiplier;
-    if (set.pieces === 4) value += multiplier;
-    if (c.playstyle?.onField) value += multiplier;
+    if (c.playstyle?.prioritizesTalents('Skill/Ability')) value += multiplier;
+
+    if (set.pieces === 4 && c.playstyle?.talentPriorities[0] === 'Skill/Ability') {
+      value += multiplier;
+
+      if (c.playstyle.onField) value += multiplier;
+    }
+
     return value;
   }
 );
@@ -406,7 +521,18 @@ export const GildedDreams = new ArtifactSet(
   Rarity.Legendary,
   [Domains.SpireofSolitaryEnlightenment.name],
   true,
-  c => c.playstyle?.talentStats.includes('Elemental Mastery') ? multiplier : 0
+  (c, set) => {
+    let value = 0;
+
+    if (c.playstyle?.needsStat('Elemental Mastery')) value += multiplier;
+    if (set.pieces === 4) {
+      if (!c.playstyle?.onField) value += multiplier;
+      if (c.can('Off-field Damage')) value += multiplier;
+      if (c.can('Elemental Infusion') || c.weapon === 'Catalyst') value += multiplier;
+    }
+
+    return value;
+  }
 );
 
 /**
@@ -427,7 +553,8 @@ export const GladiatorsFinale = new ArtifactSet(
       c.weapon === 'Sword'
       || c.weapon === 'Claymore'
       || c.weapon === 'Polearm')
-      && c.playstyle?.onField) value += multiplier;
+      && c.playstyle?.prioritizesTalents('Normal/Press')) value += multiplier * 2;
+
     return value;
   }
 );
@@ -443,11 +570,17 @@ export const GoldenTroupe = new ArtifactSet(
   Rarity.Legendary,
   [Domains.DenouementOfSin.name],
   true,
-
   (c, set) => {
     let value = 0;
-    if (c.playstyle?.talentPriorities[0] === 'Skill/Ability') value += multiplier;
-    if (set.pieces === 4 && !c.playstyle?.onField) value += multiplier;
+    
+    if (c.playstyle?.leadsWithTalent('Skill/Ability')) value += multiplier;
+
+    if (set.pieces === 4 && c.playstyle?.leadsWithTalent('Skill/Ability')) {
+      value += multiplier * 2;
+
+      if (!c.playstyle.onField) value += multiplier;
+    }
+
     return value;
   }
 );
@@ -470,7 +603,7 @@ export const HeartOfDepth = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.element === 'Hydro') value += multiplier;
-    if (set.pieces === 4 && c.playstyle?.onField) value += multiplier;
+    if (set.pieces === 4 && c.playstyle?.prioritizesTalents('Normal/Press', 'Charged/Hold')) value += multiplier;
     return value;
   }
 );
@@ -486,10 +619,10 @@ export const HeartOfTheFurnace = new ArtifactSet(
   Rarity.Legendary,
   [Domains.InvertedGlacier.name],
   false,
-  (c) => {
+  (c, set) => {
     let value = 0;
     if (c.playstyle?.talentStats.includes('ATK')) value += multiplier;
-    if (c.canTrigger('Stellar')) {
+    if (set.pieces === 4 && c.canTrigger('Stellar')) {
       value += getReactionModifier(c, 'Stellar');
 
       if (c.playstyle?.needsStat('ATK')) value += multiplier;
@@ -533,7 +666,16 @@ export const Instructor = new ArtifactSet(
   Rarity.Epic,
   ["BOSS_DROP"],
   false,
-  c => c.playstyle?.talentStats.includes('Elemental Mastery') ? multiplier : 0
+  (c, set) => {
+    let value = 0;
+    if (c.playstyle?.talentStats.includes('Elemental Mastery')) value += multiplier;
+    if (set.pieces === 4) {
+      if (!c.playstyle?.onField) value += multiplier;
+      if (c.can('Off-field Damage')) value += multiplier;
+    }
+
+    return value;
+  }
 );
 
 /**
@@ -550,7 +692,7 @@ export const Lavawalker = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.element === 'Pyro') value += multiplier;
-    if (set.pieces === 4) value += multiplier;
+    if (set.pieces === 4 && c.canTrigger('Pyro Reaction')) value += getReactionModifier(c, 'Pyro Reaction');
     return value;
   }
 );
@@ -568,10 +710,13 @@ export const LongNightsOath = new ArtifactSet(
   true,
   (c, set) => {
     let value = 0;
-    const isPlungingSet = c.playstyle?.talentPriorities[0] === 'Plunging/Press' && c.playstyle?.recommendedArtifactSets.includes(set);
 
-    if (isPlungingSet) value += multiplier;
-    if (isPlungingSet && c.playstyle?.onField && c.playstyle?.recommendedArtifactSets.includes(set)) value += multiplier;
+    if (c.playstyle?.prioritizesTalents('Plunging/Press')) value += multiplier;
+    if (set.pieces === 4) {
+      if (c.playstyle?.prioritizesTalents('Plunging/Press')) value += multiplier;
+      if (c.playstyle?.onField) value += multiplier;
+    }
+    
     return value;
   }
 );
@@ -601,7 +746,12 @@ export const MaidenBeloved = new ArtifactSet(
   Rarity.Legendary,
   [Domains.ValleyOfRemembrance.name],
   true,
-  c => c.bonusAbilities.includes('Heal') ? multiplier : 0
+  (c, set) => {
+    let value = 0;
+    if (c.bonusAbilities.includes('Heal')) value += multiplier;
+    if (set.pieces === 4 && c.bonusAbilities.includes('Heal')) value += multiplier;
+    return value;
+  }
 );
 
 /**
@@ -617,9 +767,13 @@ export const MarechausseeHunter = new ArtifactSet(
   true,
   (c, set) => {
     let value = 0;
-    if (isPhysicalFavored(c, set)) value += multiplier;
-    if (set.pieces === 4 && c.bonusAbilities.includes('Self-heal')) value += multiplier;
-    if (set.pieces === 4 && c.bonusAbilities.includes('Bond of Life')) value += multiplier;
+    if (isPhysicalFavored(c)) value += multiplier;
+
+    if (set.pieces === 4) {
+      if (c.can('Self-damage', 'Self-heal', 'Bond of Life')) value += multiplier;
+      if (c.playstyle?.onField) value += multiplier + critModifier(36);
+    }
+
     return value;
   }
 );
@@ -639,12 +793,14 @@ export const MartialArtist = new ArtifactSet(
     Domains.TheLostValley.name,
     Domains.MoltenIronFortress.name,
     Domains.WaterfallWen.name,
+    Domains.ShadowTarnishedScars.name
   ],
   false,
   (c, set) => {
     let value = 0;
-    if (c.playstyle?.talentPriorities[0] === 'Normal/Press' || c.playstyle?.talentPriorities[0] === 'Charged/Hold') value += multiplier;
-    if (set.pieces === 4 && c.playstyle?.onField) value += multiplier;
+
+    if (isPhysicalFavored(c)) value += multiplier;
+    if (set.pieces === 4 && isPhysicalFavored(c)) value += multiplier;
     return value;
   }
 );
@@ -663,7 +819,18 @@ export const NightOfTheSkysUnveiling = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.playstyle?.talentStats.includes('Elemental Mastery')) value += multiplier;
-    if (set.pieces === 4 && c.playstyle?.onField) value += multiplier;
+
+    if (set.pieces === 4) {
+      if (c.playstyle?.onField) {
+        if (c.canTrigger('Lunar')) value += multiplier;
+  
+        if (c.can('Increases Moonsign')) value += critModifier(30);
+        else value += critModifier(15);
+      }
+      
+      value += multiplier;
+    }
+
     return value;
   }
 );
@@ -682,8 +849,12 @@ export const NighttimeWhispersInTheEchoingWoods = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.playstyle?.talentStats.includes('ATK')) value += multiplier;
-    if (set.pieces === 4 && c.playstyle?.talentPriorities[0] === 'Skill/Ability' && c.element === 'Geo') value += multiplier;
-    if (set.pieces === 4 && c.element === 'Geo' && c.playstyle?.onField) value += multiplier;
+
+    if (set.pieces === 4) {
+      if (c.element === 'Geo') value += multiplier;
+      if (c.canTrigger('Crystallize')) value += multiplier;
+    }
+
     return value;
   }
 );
@@ -701,8 +872,15 @@ export const NoblesseOblige = new ArtifactSet(
   true,
   (c, set) => {
     let value = 0;
-    if (c.playstyle?.talentPriorities[0] === 'Burst/Ult') value += multiplier;
-    if (set.pieces === 4 || c.bonusAbilities.toString().includes('Buff ATK')) value += multiplier;
+
+    if (c.playstyle?.leadsWithTalent('Burst/Ult')) value += multiplier;
+    if (set.pieces === 4 && c.playstyle?.leadsWithTalent('Burst/Ult')) {
+      value += multiplier * 2;
+
+      if (!c.playstyle.onField) value += multiplier;
+      if (c.bonusAbilities.toString().includes('Buff ATK')) value += multiplier;
+    }
+
     return value;
   }
 );
@@ -721,7 +899,11 @@ export const NymphsDream = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.element === 'Hydro') value += multiplier;
-    if (set.pieces === 4 || c.bonusAbilities.toString().includes('Buff ATK')) value += multiplier;
+
+    if (set.pieces === 4) {
+      if (c.element === 'Hydro') value += multiplier;
+    }
+
     return value;
   }
 );
@@ -741,9 +923,17 @@ export const ObsidianCodex = new ArtifactSet(
   Rarity.Legendary,
   [Domains.SanctumOfRainbowSpirits.name],
   true,
-  (c) => {
+  (c, set) => {
     let value = 0;
-    if (c.bonusAbilities.includes('Nightsouls Blessing') && c.playstyle?.onField) value += multiplier;
+
+    if (c.bonusAbilities.includes('Nightsouls Blessing')) {
+      value += multiplier;
+
+      if (c.can('Off-field Damage')) value += multiplier;
+    }
+
+    if (set.pieces === 4 && c.bonusAbilities.includes('Nightsouls Blessing')) value += multiplier + critModifier(40);
+
     return value;
   }
 );
@@ -759,7 +949,16 @@ export const OceanHuedClam = new ArtifactSet(
   Rarity.Legendary,
   [Domains.SlumberingCourt.name],
   true,
-  c => c.bonusAbilities.includes('Heal') ? multiplier : 0
+  (c, set) => {
+    let value = 0;
+    if (c.bonusAbilities.includes('Heal')) value += multiplier;
+    if (set.pieces === 4) {
+      if (c.playstyle?.needsStat('HP')) value += multiplier;
+      if (!c.playstyle?.onField) value += multiplier;
+    }
+
+    return value;
+  }
 );
 
 /**
@@ -775,8 +974,8 @@ export const PaleFlame = new ArtifactSet(
   true,
   (c, set) => {
     let value = 0;
-    if (isPhysicalFavored(c, set)) value += multiplier;
-    if (set.pieces === 4 && c.playstyle?.onField) value += multiplier;
+    if (isPhysicalFavored(c)) value += multiplier;
+    if (set.pieces === 4 && c.playstyle?.onField && c.playstyle.needsStat('ATK')) value += multiplier;
     return value;
   }
 );
@@ -814,7 +1013,7 @@ export const ResolutionOfSojourner = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.playstyle?.talentStats.includes('ATK')) value += multiplier;
-    if (set.pieces === 4 && c.playstyle?.talentPriorities[0] === 'Charged/Hold') value += multiplier;
+    if (set.pieces === 4 && c.playstyle?.prioritizesTalents('Charged/Hold')) value += multiplier + critModifier(30);
     return value;
   }
 );
@@ -833,7 +1032,9 @@ export const RetracingBolide = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.bonusAbilities.includes('Shield')) value += multiplier;
-    if (set.pieces === 4) value += multiplier;
+    if (set.pieces === 4) {
+      if (c.can('Shield') && c.playstyle?.prioritizesTalents('Normal/Press', 'Charged/Hold')) value += multiplier;
+    }
     return value;
   }
 );
@@ -848,8 +1049,10 @@ export const ScarletProof = new ArtifactSet(
   (c, set) => {
     let value = 0;
 
-    if (c.playstyle?.talentStats.includes('ATK')) value += multiplier;
-    if (set.pieces === 4 && c.canTrigger('Stellar-Swirl') && c.element === 'Anemo') value += getReactionModifier(c, 'Stellar-Swirl');
+    if (c.playstyle?.needsStat('ATK')) value += multiplier;
+    if (set.pieces === 4 && c.canTrigger('Stellar-Swirl')) {
+      value += getReactionModifier(c, 'Stellar-Swirl') + critModifier(16);
+    }
 
     return value;
   }
@@ -873,9 +1076,9 @@ export const Scholar = new ArtifactSet(
   false,
   (c, set) => {
     let value = 0;
-    if (c.playstyle?.talentPriorities[0] === 'Burst/Ult') value += multiplier;
-    if (c.playstyle?.talentStats.includes('Energy Recharge')) value += multiplier;
-    if (set.pieces === 4 && (c.weapon === 'Bow' || c.weapon === 'Catalyst')) value += multiplier;
+    if (c.playstyle?.needsStat('Energy Recharge')) value += multiplier;
+    if (set.pieces === 4 && (c.weapon === 'Bow' || c.weapon === 'Catalyst' || !c.playstyle?.onField)) value += multiplier;
+
     return value;
   }
 );
@@ -891,9 +1094,15 @@ export const ScrollOfTheHeroOfCinderCity = new ArtifactSet(
   Rarity.Legendary,
   [Domains.SanctumOfRainbowSpirits.name],
   true,
-  (c) => {
+  (c, set) => {
     let value = 0;
-    if (c.bonusAbilities.includes('Nightsouls Blessing')) value += multiplier;
+
+    if (c.can('Nightsouls Blessing') || c.playstyle?.needsStat('Energy Recharge')) value += multiplier;
+    if (set.pieces === 4) {
+      if (!c.playstyle?.onField) value += multiplier;
+      if (c.can('Nightsouls Blessing')) value += multiplier;
+    }
+
     return value;
   }
 );
@@ -912,11 +1121,7 @@ export const ShimenawasReminiscence = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.playstyle?.talentStats.includes('ATK')) value += multiplier;
-    if (set.pieces === 4 && (
-      c.playstyle?.talentPriorities[0] === 'Normal/Press'
-      || c.playstyle?.talentPriorities[0] === 'Charged/Hold'
-      || c.playstyle?.talentPriorities[0] === 'Plunging/Press'
-    )) value += multiplier;
+    if (set.pieces === 4 && isPhysicalFavored(c)) value += multiplier;
     return value;
   }
 );
@@ -935,7 +1140,13 @@ export const SilkenMoonsSerenade = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.playstyle?.talentStats.includes('Energy Recharge')) value += multiplier;
-    if (set.pieces === 4 && c.bonusAbilities.includes('Increases Moonsign')) value += multiplier;
+
+    if (set.pieces === 4 && c.bonusAbilities.includes('Increases Moonsign')) {
+      value += multiplier;
+
+      if (!c.playstyle?.onField) value += multiplier;
+      if (c.canTrigger('Lunar')) value += multiplier;
+    }
     return value;
   }
 );
@@ -951,7 +1162,12 @@ export const SongOfDaysPast = new ArtifactSet(
   Rarity.Legendary,
   [Domains.WaterfallWen.name],
   true,
-  c => c.bonusAbilities.includes('Heal') ? multiplier : 0
+  (c, set) => {
+    let value = 0;
+    if (c.can('Heal')) value += multiplier;
+    if (set.pieces === 4 && c.can('Heal')) value += multiplier;
+    return value;
+  }
 );
 
 /**
@@ -968,10 +1184,9 @@ export const TenacityOfTheMillelith = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.playstyle?.talentStats.includes('HP')) value += multiplier;
-    if (set.pieces !== 4) return value;
+    
+    if (set.pieces === 4 && !c.playstyle?.onField) value += multiplier * 2;
 
-    if (c.playstyle?.talentPriorities[0] === 'Skill/Ability' && !c.playstyle?.onField) value += multiplier;
-    if (c.bonusAbilities.includes('Shield')) value += multiplier;
     return value;
   }
 );
@@ -1007,11 +1222,12 @@ export const ThunderingFury = new ArtifactSet(
     if (set.pieces !== 4) return value;
 
     if (c.canTrigger('Overloaded')) value += getReactionModifier(c, 'Overloaded');
-    if (c.canTrigger('Electro-Charged')) value += getReactionModifier(c, 'Electro-Charged');
-    if (c.canTrigger('Superconduct')) value += getReactionModifier(c, 'Superconduct');
-    if (c.canTrigger('Hyperbloom')) value += getReactionModifier(c, 'Hyperbloom');
-    if (c.canTrigger('Aggravate')) value += getReactionModifier(c, 'Aggravate');
-    if (c.canTrigger('Quicken')) value += getReactionModifier(c, 'Quicken');
+    else if (c.canTrigger('Electro-Charged')) value += getReactionModifier(c, 'Electro-Charged');
+    else if (c.canTrigger('Superconduct')) value += getReactionModifier(c, 'Superconduct');
+    else if (c.canTrigger('Hyperbloom')) value += getReactionModifier(c, 'Hyperbloom');
+    else if (c.canTrigger('Aggravate')) value += getReactionModifier(c, 'Aggravate');
+    else if (c.canTrigger('Quicken')) value += getReactionModifier(c, 'Quicken');
+
     if (c.playstyle?.onField) value += multiplier;
     if (c.playstyle?.talentPriorities[0] === 'Skill/Ability') value += multiplier;
     return value;
@@ -1082,11 +1298,18 @@ export const UnfinishedReverie = new ArtifactSet(
   Rarity.Legendary,
   [Domains.FadedTheater.name],
   true,
-  (c) => {
+  (c, set) => {
     let value = 0;
     if (c.playstyle?.talentStats.includes('ATK')) value += multiplier;
-    if (!c.playstyle?.onField && c.canTrigger('Burning')) value += getReactionModifier(c, 'Burning');
-    if (c.canTrigger('Burning')) value += getReactionModifier(c, 'Burning');
+
+    if (set.pieces === 4) {
+      if (c.canTrigger('Burning')) {
+        value += getReactionModifier(c, 'Burning');
+
+        if (!c.playstyle?.onField) value += multiplier;
+      }
+    }
+
     return value;
   }
 );
@@ -1104,9 +1327,13 @@ export const VermillionHereafter = new ArtifactSet(
   true,
   (c, set) => {
     let value = 0;
-    if (c.playstyle?.talentStats.includes('ATK')) value += multiplier;
-    if (set.pieces === 4 && c.playstyle?.talentPriorities[0] === 'Burst/Ult') value += multiplier;
-    if (c.playstyle?.onField) value += multiplier;
+    if (c.playstyle?.needsStat('ATK')) value += multiplier;
+    if (set.pieces === 4) {
+      if (c.playstyle?.needsStat('ATK')) value += multiplier;
+      if (c.can('Self-damage')) value += multiplier;
+      if (c.playstyle?.onField) value += multiplier;
+    }
+
     return value;
   }
 );
@@ -1125,7 +1352,12 @@ export const ViridescentVenerer = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.element === 'Anemo') value += multiplier;
-    if (set.pieces === 4 && c.playstyle?.onField) value += multiplier;
+
+    if (set.pieces === 4 && c.canTrigger('Swirl')) {
+      value += getReactionModifier(c, 'Swirl');
+
+      if (c.can('Off-field Damage')) value += multiplier;
+    }
     return value;
   }
 );
@@ -1141,7 +1373,17 @@ export const VourukashasGlow = new ArtifactSet(
   Rarity.Legendary,
   [Domains.MoltenIronFortress.name],
   true,
-  c => c.playstyle?.talentStats.includes('HP') ? multiplier : 0
+  (c, set) => {
+    let value = 0;
+    if (c.playstyle?.needsStat('HP')) value += multiplier;
+
+    if (set.pieces === 4 && c.playstyle?.needsStat('HP')) {
+      if (c.playstyle.prioritizesTalents('Skill/Ability', 'Burst/Ult')) value += multiplier;
+      if (c.can('Self-damage')) value += multiplier;
+    }
+
+    return value;
+  }
 );
 
 /**
@@ -1157,7 +1399,7 @@ export const WanderersTroupe = new ArtifactSet(
   true,
   (c, set) => {
     let value = 0;
-    if (c.playstyle?.talentStats.includes('Elemental Mastery')) value += multiplier;
+    if (c.playstyle?.needsStat('Elemental Mastery')) value += multiplier;
     if (set.pieces === 4 && (c.weapon === 'Catalyst' || c.weapon === 'Bow') && c.playstyle?.onField) value += multiplier;
     return value;
   }

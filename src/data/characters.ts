@@ -150,6 +150,24 @@ export const Amber = new Character("Amber", "Pyro", "Bow", ["Off-field Damage"],
   ])
 );
 
+export const Anastasya = new Character("Anastasya", "Cryo", "Bow", [
+  "Enables Stellar-Conduct Reaction",
+  "Enables Stellar-Swirl Reaction",
+  "Off-field Damage",
+  "CRIT Increase: All party members gain Accolades for 20s after Anastasya uses her Elemental Skill, increasing their CRIT DMG by 12%",
+], Rarity.Legendary, 'Snezhnaya', {
+  material: TalentAscension.Charity,
+  weeklyBossDrop: MobDrops.EffulgentIllusionsCrown,
+  crystal: ElementalCrystals.Cryo,
+  localSpecialty: LocalSpecialties.FairyWormwood,
+  worldBossDrop: MobDrops.ShatteredStabilityAnchor,
+  mobDrop: EasyMobDrops.ChimericCore,
+}, `Party members gradually restore HP while out of combat in Snezhnaya (excluding Nod-Krai), but not in Domains, Trounce Domains or the Spiral Abyss. While Anastasya is in the party, the Eye of Graeae does not lose energy, and its energy is immediately replenished to 30% if it is below 30%.`,
+  new CharacterPlaystyle("Off-field Stellar Support", ["ATK", "Energy Recharge"], ["Burst/Ult", "Skill/Ability", "Charged/Hold"], false, [
+    new CharacterArtifactSet(Sets.EpochalAdvent, 4, 100),
+  ])
+);
+
 export const AratakiItto = new Character("Arataki Itto", "Geo", "Claymore", [
   "Off-field Damage",
   "Elemental Infusion: After Skill/Ability, Arataki Itto gains Geo infusion"
@@ -480,7 +498,29 @@ export const Dahlia = new Character("Dahlia", "Hydro", "Sword", [
   ])
 );
 
-export const Dehya = new Character("Dehya", "Pyro", "Claymore", ["Self-heal", "Off-field Damage"], Rarity.Legendary, 'Sumeru', {
+export const Danica = new Character("Danica", "Electro", "Claymore", [
+  "Enables Stellar-Conduct Reaction",
+  "Off-field Damage",
+  "Shield",
+  "Buff ATK: In Maid: Royal Guard form, her Elemental Burst increases the ATK of all party members based on Danica's ATK",
+], Rarity.Legendary, 'Snezhnaya', {
+  material: TalentAscension.Glory,
+  weeklyBossDrop: MobDrops.TwistedWitheredBranch,
+  crystal: ElementalCrystals.Electro,
+  localSpecialty: LocalSpecialties.Flockingweed,
+  worldBossDrop: MobDrops.DamagedFlint,
+  mobDrop: EasyMobDrops.EtherealGlimmershard,
+}, `In Sheer Cold environments, party members gain the Swift Stride effect: Movement SPD is increased by 10% and Stamina consumption is decreased by 10%. Does not take effect in Domains, Trounce Domains or the Spiral Abyss.`,
+  new CharacterPlaystyle("On-field Stellar-Conduct DPS", ["ATK", "Energy Recharge"], ["Burst/Ult", "Skill/Ability", "Normal/Press"], false, [
+    new CharacterArtifactSet(Sets.TenacityOfTheMillelith, 4, 50),
+    new CharacterArtifactSet(Sets.HeartOfTheFurnace, 4, 50),
+  ])
+);
+
+export const Dehya = new Character("Dehya", "Pyro", "Claymore", [
+  "Self-heal",
+  "Off-field Damage"
+], Rarity.Legendary, 'Sumeru', {
   material: TalentAscension.Praxis,
   weeklyBossDrop: MobDrops.PuppetStrings,
   crystal: ElementalCrystals.Pyro,
@@ -702,6 +742,7 @@ export const Freminet = new Character("Freminet", "Cryo", "Claymore", ['Pneuma']
 export const Furina = new Character("Furina", "Hydro", "Sword", [
   "Heal",
   "Off-field Damage",
+  "Self-damage",
   'Pneuma',
   'Ousia',
 ], Rarity.Legendary, 'Fontaine', {
@@ -722,7 +763,10 @@ export const Furina = new Character("Furina", "Hydro", "Sword", [
 // #endregion
 
 // #region G
-export const Gaming = new Character("Gaming", "Pyro", "Claymore", ["Self-heal"], Rarity.Epic, 'Liyue', {
+export const Gaming = new Character("Gaming", "Pyro", "Claymore", [
+  "Self-heal",
+  "Self-damage",
+], Rarity.Epic, 'Liyue', {
   material: TalentAscension.Prosperity,
   weeklyBossDrop: MobDrops.LightlessMass,
   crystal: ElementalCrystals.Pyro,
@@ -773,6 +817,7 @@ export const Gorou = new Character("Gorou", "Geo", "Bow", ["Shield"], Rarity.Epi
 // #region H
 export const HuTao = new Character("Hu Tao", "Pyro", "Polearm", [
   "Self-heal",
+  "Self-damage",
   "Elemental Infusion: After Skill/Ability, Hu Tao gains Pyro infusion"
 ], Rarity.Legendary, 'Liyue', {
   material: TalentAscension.Diligence,
@@ -782,7 +827,7 @@ export const HuTao = new Character("Hu Tao", "Pyro", "Polearm", [
   worldBossDrop: MobDrops.JuvenileJade,
   mobDrop: EasyMobDrops.Nectar,
 }, '18% chance of receiving additional "Suspicious" dish of same food type when cooking.',
-  new CharacterPlaystyle("On-field DPS", ["HP", "Elemental Mastery", "ATK"], ["Skill/Ability", "Normal/Press", "Burst/Ult"], true, [
+  new CharacterPlaystyle("On-field DPS", ["HP", "Elemental Mastery", "ATK"], ["Skill/Ability", "Charged/Hold", "Burst/Ult"], true, [
     new CharacterArtifactSet(Sets.CrimsonWitchOfFlames, 4, 80.0),
     new CharacterArtifactSet(Sets.ShimenawasReminiscence, 4, 9.0),
     new CharacterArtifactSet(Sets.MarechausseeHunter, 4, 2.7),
@@ -794,6 +839,7 @@ export const HuTao = new Character("Hu Tao", "Pyro", "Polearm", [
 // #region I
 export const Iansan = new Character("Iansan", "Electro", "Polearm", [
   "Nightsouls Blessing",
+  "Heal",
   "Buff ATK: Iansan's Nightsoul state will increase ATK of active character depending on meter level. Keep uptime by moving around to increase Nightsoul meter"
 ], Rarity.Epic, 'Natlan', {
   material: TalentAscension.Contention,
@@ -830,7 +876,8 @@ export const Ifa = new Character('Ifa', "Anemo", "Catalyst", [
 );
 
 export const Illuga = new Character("Illuga", "Geo", "Polearm", [
-  "Enables Lunar-Crystallize Reaction"
+  "Enables Lunar-Crystallize Reaction",
+  "Increases Moonsign",
 ], Rarity.Epic, 'Nod-Krai', {
   material: TalentAscension.Elysium,
   weeklyBossDrop: MobDrops.ErodedHorn,
@@ -1004,7 +1051,9 @@ export const KamisatoAyato = new Character("Kamisato Ayato", "Hydro", "Sword", [
   ])
 );
 
-export const Kaveh = new Character("Kaveh", "Dendro", "Claymore", ["Self-heal"], Rarity.Epic, 'Sumeru', {
+export const Kaveh = new Character("Kaveh", "Dendro", "Claymore", [
+  "Self-heal"
+], Rarity.Epic, 'Sumeru', {
   material: TalentAscension.Ingenuity,
   weeklyBossDrop: MobDrops.PrimordialGreenbloom,
   crystal: ElementalCrystals.Dendro,
@@ -1104,7 +1153,10 @@ export const KujouSara = new Character("Kujou Sara", "Electro", "Bow", [
   ])
 );
 
-export const KukiShinobu = new Character("Kuki Shinobu", "Electro", "Sword", ["Heal"], Rarity.Epic, 'Inazuma', {
+export const KukiShinobu = new Character("Kuki Shinobu", "Electro", "Sword", [
+  "Heal",
+  "Self-damage",
+], Rarity.Epic, 'Inazuma', {
   material: TalentAscension.Elegance,
   weeklyBossDrop: MobDrops.TearsOfTheCalamitousGod,
   crystal: ElementalCrystals.Electro,
@@ -1210,6 +1262,7 @@ export const Lisa = new Character("Lisa", "Electro", "Catalyst", ["Off-field Dam
 
 export const Lohen = new Character("Lohen", "Cryo", "Polearm", [
   "Elemental Infusion: When pressing skill",
+  "Hexerei Able: When special skill hits opponent or burst is unleashed, if Lohen's Will to Win is at 50%+, NA and CA +40% for 6s."
 ], Rarity.Legendary, 'Mondstadt', {
   material: TalentAscension.Resistance,
   weeklyBossDrop: MobDrops.ChessGameKnight,
@@ -1242,6 +1295,7 @@ export const Lynette = new Character("Lynette", "Anemo", "Sword", [
 );
 
 export const Lyney = new Character("Lyney", "Pyro", "Bow", [
+  'Self-damage',
   'Self-heal',
   'Pneuma'
 ], Rarity.Legendary, "Fontaine", {
@@ -1265,7 +1319,8 @@ export const Lyney = new Character("Lyney", "Pyro", "Bow", [
 // #region M
 export const Mavuika = new Character("Mavuika", "Pyro", "Claymore", [
   'Nightsouls Blessing',
-  'Off-field Damage'
+  'Off-field Damage',
+  'Ignores Energy',
 ], Rarity.Legendary, 'Natlan', {
   material: TalentAscension.Contention,
   weeklyBossDrop: MobDrops.ErodedHorn,
@@ -1313,7 +1368,7 @@ export const Mitya = new Character("Mitya", "Electro", "Catalyst", [
     new CharacterArtifactSet(Sets.DisenchantmentInDeepShadow, 4, 50),
     new CharacterArtifactSet(Sets.GildedDreams, 4, 50),
   ])
-);  
+);
 
 export const Mona = new Character("Mona", "Hydro", "Catalyst", [
   "Off-field Damage",
@@ -1412,6 +1467,7 @@ export const Nefer = new Character("Nefer", "Dendro", "Catalyst", [
 export const Neuvillette = new Character("Neuvillette", "Hydro", "Catalyst", [
   "Self-heal",
   'Pneuma',
+  "Self-damage",
 ], Rarity.Legendary, "Fontaine", {
   material: TalentAscension.Equity,
   weeklyBossDrop: MobDrops.Everamber,
@@ -1749,7 +1805,8 @@ export const Sigewinne = new Character("Sigewinne", "Hydro", "Bow", [
 
 export const Skirk = new Character("Skirk", "Cryo", "Sword", [
   "Serpent's Subtlety",
-  "Elemental Infusion: After Skill/Ability, Skirk gains Cryo infusion"
+  "Elemental Infusion: After Skill/Ability, Skirk gains Cryo infusion",
+  "Ignores Energy",
 ], Rarity.Legendary, 'Unknown', {
   material: TalentAscension.Contention,
   weeklyBossDrop: MobDrops.ChessGameKnight,
@@ -2014,7 +2071,7 @@ export const Varka = new Character("Varka", "Anemo", "Claymore", [
 export const Venti = new Character("Venti", "Anemo", "Bow", [
   "Grouping",
   'Elemental Infusion: If Hexereied, After Burst/Ult, Venti gains Anemo infusion',
-  'Hexerei Able: If Stormeye active during burst; character triggers Swirld, reaction DMG +50%, Stormeye deals +35%'
+  'Hexerei Able: If Stormeye active during burst; character triggers Swirl, reaction DMG +50%, Stormeye deals +35%'
 ], Rarity.Legendary, 'Mondstadt', {
   material: TalentAscension.Ballad,
   weeklyBossDrop: MobDrops.TailOfBoreas,
@@ -2087,6 +2144,7 @@ export const WandererScaramouche = new Character("Wanderer (Scaramouche)", "Anem
 
 export const Wriothesley = new Character("Wriothesley", "Cryo", "Catalyst", [
   'Self-heal',
+  'Self-damage',
   'Ousia',
 ], Rarity.Legendary, 'Fontaine', {
   material: TalentAscension.Order,
@@ -2139,7 +2197,8 @@ export const Xianyun = new Character("Xianyun", "Anemo", "Catalyst", ["Heal"], R
 );
 
 export const Xiao = new Character("Xiao", "Anemo", "Polearm", [
-  "Elemental Infusion: Afer Burst/Ult, gains Anemo infusion"
+  "Elemental Infusion: Afer Burst/Ult, gains Anemo infusion",
+  "Self-damage",
 ], Rarity.Legendary, 'Liyue', {
   material: TalentAscension.Prosperity,
   weeklyBossDrop: MobDrops.ShadowOfTheWarrior,

@@ -1,37 +1,41 @@
-# 🎉 Danho's Genshin Tool v . 2.2.6 🎉
+# 🎉 Danho's Genshin Tool v . 2.2.8 🎉
+
+## Artifacts
+### Added
+* Empyrean Sojourn, from Shadow-Tarnished Scars
+* Epochal Advent, from Shadow-Tarnished Scars
+
+### Updated
+* "A Day Carved From Rising Winds" and "Aubade of Morningstar and Moon" are now marked as craftable
 
 ## Characters
 ### Added
-* 5* Electro Catalyst "Mitya" from Snezhnaya
-* 4* Electro Sword "Valeriy" from Snezhnaya
+* 5* Cryo Bow "Anastasya" from Snezhnaya
+* 5* Electro Claymore "Danica" from Snezhnaya
 
-### Filters
-* New "Changes Reaction Behavior" bonus ability filter for characters
+## Domains
+### Added
+* Shadow-Tarnished Scars (Domain of Blessing, Snezhnaya)
 
 ## Materials
 ### Drops
-* Snowborn Heartshard; dropped by Mindless Iceborn
-* Shattered Stability Anchor; dropped by Wavebinder
+* Damaged Flint; dropped by Chimeric Shellspinner
+* Effulgent Illusion's Armor, Crown & Essence; dropped by Heavenly Principles - Wandering Tide of the Loneborn
 
-### Local Specialties
-* Fairy Wormwood
-* Kristallfold
+### Billets
+* Borderlander billets are now also found in Nod-Krai and Snezhnaya
 
 ## Mobs
 ### Bosses
-* Wavebinder, drops Shattered Stability Anchor
-
-### Elites
-* Mindless Iceborn, drops Snowborn Heartshard
+* Chimeric Shellspinner, drops Damaged Flint
+* Heavenly Principles - Wandering Tide of the Loneborn (weekly boss), drops Effulgent Illusion's Armor, Crown & Essence
 
 ## Weapons
 ### Added
-* Wish weapon: Starsealed Edict (Catalyst)
+* Wish weapons: Silverdawn (Bow) & Torrents of Spring (Claymore)
+* Event weapon: Blazing Lionfang (Claymore)
 
 ## Fixed
-* Images not resolving (oopsies)
-* Diona not having the heal attribute (I've never built her)
-* Traveler icons not showing their elemental tooltips
-* Added "Changes Reaction Behavior" attribute to Mitya and Nilou
-* Snezhnaya world boss drops accidentally marked as Rare (3 star) instead of Epic (4 star)
-* Wildwood Leshy's description now matches the in-game one
+* "Icon Talisman of the Forest Dew" is now correctly named "Iron Talisman of the Forest Dew"
+* Wavebinder's image not resolving due to casing in its file name
+* Material images now resolve per crafting tree variation (Teachings / Guide / Philosophies, Sliver / Fragment / Chunk / Gemstone)
