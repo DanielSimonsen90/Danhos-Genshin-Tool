@@ -150,6 +150,24 @@ export const Amber = new Character("Amber", "Pyro", "Bow", ["Off-field Damage"],
   ])
 );
 
+export const Anastasya = new Character("Anastasya", "Cryo", "Bow", [
+  "Enables Stellar-Conduct Reaction",
+  "Enables Stellar-Swirl Reaction",
+  "Off-field Damage",
+  "CRIT Increase: All party members gain Accolades for 20s after Anastasya uses her Elemental Skill, increasing their CRIT DMG by 12%",
+], Rarity.Legendary, 'Snezhnaya', {
+  material: TalentAscension.Charity,
+  weeklyBossDrop: MobDrops.EffulgentIllusionsCrown,
+  crystal: ElementalCrystals.Cryo,
+  localSpecialty: LocalSpecialties.FairyWormwood,
+  worldBossDrop: MobDrops.ShatteredStabilityAnchor,
+  mobDrop: EasyMobDrops.ChimericCore,
+}, `Party members gradually restore HP while out of combat in Snezhnaya (excluding Nod-Krai), but not in Domains, Trounce Domains or the Spiral Abyss. While Anastasya is in the party, the Eye of Graeae does not lose energy, and its energy is immediately replenished to 30% if it is below 30%.`,
+  new CharacterPlaystyle("Off-field Stellar Support", ["ATK", "Energy Recharge"], ["Burst/Ult", "Skill/Ability", "Charged/Hold"], false, [
+    new CharacterArtifactSet(Sets.EpochalAdvent, 4, 100),
+  ])
+);
+
 export const AratakiItto = new Character("Arataki Itto", "Geo", "Claymore", [
   "Off-field Damage",
   "Elemental Infusion: After Skill/Ability, Arataki Itto gains Geo infusion"
@@ -477,6 +495,25 @@ export const Dahlia = new Character("Dahlia", "Hydro", "Sword", [
     new CharacterArtifactSet(Sets.NoblesseOblige, 4, 71.3),
     ...HPSets(6.2),
     new CharacterArtifactSet(Sets.TenacityOfTheMillelith, 4, 5.7),
+  ])
+);
+
+export const Danica = new Character("Danica", "Electro", "Claymore", [
+  "Enables Stellar-Conduct Reaction",
+  "Off-field Damage",
+  "Shield",
+  "Buff ATK: In Maid: Royal Guard form, her Elemental Burst increases the ATK of all party members based on Danica's ATK",
+], Rarity.Legendary, 'Snezhnaya', {
+  material: TalentAscension.Glory,
+  weeklyBossDrop: MobDrops.TwistedWitheredBranch,
+  crystal: ElementalCrystals.Electro,
+  localSpecialty: LocalSpecialties.Flockingweed,
+  worldBossDrop: MobDrops.DamagedFlint,
+  mobDrop: EasyMobDrops.EtherealGlimmershard,
+}, `In Sheer Cold environments, party members gain the Swift Stride effect: Movement SPD is increased by 10% and Stamina consumption is decreased by 10%. Does not take effect in Domains, Trounce Domains or the Spiral Abyss.`,
+  new CharacterPlaystyle("On-field Stellar-Conduct DPS", ["ATK", "Energy Recharge"], ["Burst/Ult", "Skill/Ability", "Normal/Press"], false, [
+    new CharacterArtifactSet(Sets.TenacityOfTheMillelith, 4, 50),
+    new CharacterArtifactSet(Sets.HeartOfTheFurnace, 4, 50),
   ])
 );
 
