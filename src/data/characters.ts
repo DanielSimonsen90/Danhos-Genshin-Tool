@@ -839,7 +839,8 @@ export const Ifa = new Character('Ifa', "Anemo", "Catalyst", [
 );
 
 export const Illuga = new Character("Illuga", "Geo", "Polearm", [
-  "Enables Lunar-Crystallize Reaction"
+  "Enables Lunar-Crystallize Reaction",
+  "Increases Moonsign",
 ], Rarity.Epic, 'Nod-Krai', {
   material: TalentAscension.Elysium,
   weeklyBossDrop: MobDrops.ErodedHorn,

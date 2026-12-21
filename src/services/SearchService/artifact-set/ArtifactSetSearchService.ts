@@ -2,10 +2,10 @@ import { ArtifactSet, Character, CharacterArtifactSet, List } from "@/common/mod
 import { Rarity } from "@/common/types";
 import BaseSearchService from "../base/BaseSearchService";
 import {
-  ARTIFACT_SET_CRIT_STAT_PATTERN,
   ARTIFACT_SET_SCORE_THRESHOLD,
   ARTIFACT_SET_VARIABLE_SCORES,
 } from "./constants";
+import { compareByTwoPieceScore } from "./utils";
 import {
   LastResult,
   RecommendedCharacterForSet,
@@ -18,7 +18,8 @@ type SetEntry = Omit<RecommendedSetForCharacter, 'set'>;
 /**
  * Algorithmic artifact set recommendations.
  *
- * Scores are derived from the character's playstyle and each set's own `checkIsGood` callback.
+ * A score is the set's rarity, plus the set's own `checkIsGood` callback which alone scores the set's 2-piece and 4-piece bonuses, minus a penalty when the set is bound to another element than the character's.
+ * Rarity is weighted heavily because it stands in for the end stats, which are not tracked.
  * They never read or write `CharacterArtifactSet.effectiveness`, so they stay independent from the real usage rates.
  */
 export const ArtifactSetSearchService = new class ArtifactSetSearchService extends BaseSearchService<LastResult> {
@@ -34,6 +35,8 @@ export const ArtifactSetSearchService = new class ArtifactSetSearchService exten
       .orderBy(
         (a, b) => b.set.rarity - a.set.rarity,
         (a, b) => b.score - a.score,
+        compareByTwoPieceScore,
+        (a, b) => a.set.name.localeCompare(b.set.name),
       )
       .groupBy(result => result.set.rarity);
   }
@@ -50,6 +53,8 @@ export const ArtifactSetSearchService = new class ArtifactSetSearchService exten
       .orderBy(
         (a, b) => b.character.rarity - a.character.rarity,
         (a, b) => b.score - a.score,
+        compareByTwoPieceScore,
+        (a, b) => a.character.name.localeCompare(b.character.name),
       )
       .groupBy(result => result.character.rarity);
   }
@@ -63,47 +68,28 @@ export const ArtifactSetSearchService = new class ArtifactSetSearchService exten
       twoPieceScore,
       fourPieceScore,
       score,
-      bestPieces: fourPieceScore >= twoPieceScore ? 4 : 2,
       included: score >= ARTIFACT_SET_SCORE_THRESHOLD,
     };
   }
 
   private getPieceScore(set: ArtifactSet, character: Character, pieces: SetPieces): number {
-    const scoreModifiers = [
-      this.getRarityScore(set),
-      this.getStatMatchScore(set, character),
-      this.getSetMatchScore(set, character, pieces),
-    ];
+    return Math.round(
+      this.getRarityScore(set)
+      + this.getSetMatchScore(set, character, pieces)
+      - this.getOffElementPenalty(set, character)
+    );
+  }
 
-    return Math.round(scoreModifiers.reduce((score, modifier) => score + modifier, 0));
+  private getOffElementPenalty(set: ArtifactSet, character: Character): number {
+    const boundElement = set.getBoundElement();
+    if (!boundElement) return 0;
+    else if (boundElement === character.element) return 0;
+
+    return ARTIFACT_SET_VARIABLE_SCORES.OFF_ELEMENT_PENALTY;
   }
 
   private getRarityScore(set: ArtifactSet): number {
     return set.rarity * ARTIFACT_SET_VARIABLE_SCORES.RARITY_MULTIPLIER;
-  }
-
-  private getStatMatchScore(set: ArtifactSet, character: Character): number {
-    if (!character.playstyle) return 0;
-
-    const { talentStats, onField } = character.playstyle;
-
-    const talentStatScore = talentStats.reduce((score, stat, index) => {
-      const statName = stat.replace(' Bonus', '');
-      if (!set.doesTwoPieceStatIncrease(statName)) return score;
-
-      const rankWeight = talentStats.length - index;
-      return score + rankWeight * ARTIFACT_SET_VARIABLE_SCORES.DESIRED_STAT_MATCH_MULTIPLIER;
-    }, 0);
-
-    const elementScore = set.doesTwoPieceStatIncrease(`${character.element} DMG`)
-      ? ARTIFACT_SET_VARIABLE_SCORES.ELEMENTAL_DMG_BONUS_MATCH
-      : 0;
-
-    const critScore = onField && set.doesTwoPieceStatIncrease(ARTIFACT_SET_CRIT_STAT_PATTERN)
-      ? ARTIFACT_SET_VARIABLE_SCORES.CRIT_MATCH
-      : 0;
-
-    return talentStatScore + elementScore + critScore;
   }
 
   private getSetMatchScore(set: ArtifactSet, character: Character, pieces: SetPieces): number {

@@ -2,17 +2,17 @@
   .searchable-list .filters {
     --width: 22ch;
   }
-  
+
   .searchable-list__list {
     --min: 13rem;
   }
 
-  .artifact-card > header {
+  .artifact-card>header {
     display: grid;
     grid-template-columns: auto;
     grid-template-rows: auto 1fr;
 
-    .artifact-details {
+    .artifact-card__name {
       align-items: center;
     }
   }

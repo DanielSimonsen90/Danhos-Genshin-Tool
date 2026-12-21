@@ -1,4 +1,4 @@
-import { TalentType, Rarity, Reaction } from "../common/types";
+import { Rarity, Reaction } from "../common/types";
 import { ArtifactSet, Character } from "../common/models";
 import * as Domains from './domains/domain-of-blessing';
 
@@ -8,8 +8,7 @@ const multiplier = 15;
 const critModifier = (modification: number) => 5 + (modification / 2);
 
 const isPhysicalFavored = (character: Character) => (
-  ['Normal/Press', 'Charged/Hold', 'Plunging/Hold'] as TalentType[]
-).some(abilityType => character.playstyle?.talentPriorities.includes(abilityType)
+  character.playstyle?.prioritizesTalents('Normal/Press', 'Charged/Hold', 'Plunging/Press') ?? false
 );
 
 const getReactionModifier = (character: Character, ...reactions: Array<Reaction>) => {
@@ -216,11 +215,13 @@ export const CrimsonWitchOfFlames = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.element === 'Pyro') value += multiplier;
-    if (set.pieces === 4 && c.playstyle?.onField) {
-      value += multiplier;
 
-      if (c.playstyle.wantsToTrigger(c, 'Pyro Reaction')) value += getReactionModifier(c, 'Pyro Reaction');
+    if (set.pieces === 4 && c.element === 'Pyro') {
+      if (c.playstyle?.onField) value += multiplier;
+      if (c.playstyle?.prioritizesTalents('Skill/Ability')) value += c.playstyle.onField ? multiplier * 2 : multiplier;
+      if (c.canTrigger('Pyro Reaction')) value += getReactionModifier(c, 'Pyro Reaction');
     }
+
     return value;
   }
 );
@@ -238,9 +239,8 @@ export const DeepwoodMemories = new ArtifactSet(
   true,
   (c, set) => {
     let value = 0;
-    if (c.element !== 'Dendro') return 0;
+    if (c.element === 'Dendro') value += multiplier;
 
-    value += multiplier;
     if (set.pieces === 4) {
       value += multiplier;
 
@@ -267,7 +267,7 @@ export const DefendersWill = new ArtifactSet(
     Domains.DenouementOfSin.name,
   ],
   false,
-  c => c.playstyle?.talentStats.includes('DEF') ? multiplier : fourStar
+  c => c.playstyle?.talentStats.includes('DEF') ? multiplier : 0
 );
 
 /**
@@ -282,13 +282,14 @@ export const DesertPavilionChronicle = new ArtifactSet(
   [Domains.CityOfGold.name],
   true,
   (c, set) => {
-    if (c.element !== 'Anemo') return 0;
+    let value = 0;
+    if (c.element === 'Anemo') value += multiplier;
 
-    let value = multiplier;
-    if (set.pieces === 4 && c.playstyle?.prioritizesTalents('Charged/Hold')) {
+    if (set.pieces === 4 && c.playstyle?.prioritizesTalents('Normal/Press', 'Charged/Hold', 'Plunging/Press')) {
       value += multiplier;
 
-      if (c.playstyle?.onField) value += multiplier;
+      if (c.playstyle.prioritizesTalents('Charged/Hold') || c.weapon === 'Catalyst' || c.weapon === 'Bow') value += multiplier;
+      if (c.playstyle.onField) value += multiplier;
     }
 
     return value;
@@ -352,8 +353,7 @@ export const EmblemOfSeveredFate = new ArtifactSet(
     let value = 0;
     if (c.playstyle?.talentStats.includes('Energy Recharge')) value += multiplier;
     if (set.pieces === 4) {
-      value += multiplier;
-
+      if (c.playstyle?.prioritizesTalents('Burst/Ult')) value += multiplier;
       if (c.can('Off-field Damage')) value += multiplier;
     }
     return value;
@@ -452,8 +452,11 @@ export const Gambler = new ArtifactSet(
     let value = 0;
     if (c.playstyle?.prioritizesTalents('Skill/Ability')) value += multiplier;
 
-    if (set.pieces === 4) value += multiplier;
-    if (c.playstyle?.onField) value += multiplier;
+    if (set.pieces === 4 && c.playstyle?.talentPriorities[0] === 'Skill/Ability') {
+      value += multiplier;
+
+      if (c.playstyle.onField) value += multiplier;
+    }
 
     return value;
   }
@@ -477,6 +480,7 @@ export const GildedDreams = new ArtifactSet(
     if (set.pieces === 4) {
       if (!c.playstyle?.onField) value += multiplier;
       if (c.can('Off-field Damage')) value += multiplier;
+      if (c.can('Elemental Infusion') || c.weapon === 'Catalyst') value += multiplier;
     }
 
     return value;
@@ -521,11 +525,12 @@ export const GoldenTroupe = new ArtifactSet(
   (c, set) => {
     let value = 0;
     
-    if (c.playstyle?.prioritizesTalents('Skill/Ability')) value += multiplier;
-    
-    if (set.pieces === 4) {
-      if (c.playstyle?.prioritizesTalents('Skill/Ability')) value += multiplier;
-      if (!c.playstyle?.onField) value += multiplier;
+    if (c.playstyle?.leadsWithTalent('Skill/Ability')) value += multiplier;
+
+    if (set.pieces === 4 && c.playstyle?.leadsWithTalent('Skill/Ability')) {
+      value += multiplier * 2;
+
+      if (!c.playstyle.onField) value += multiplier;
     }
 
     return value;
@@ -717,9 +722,7 @@ export const MarechausseeHunter = new ArtifactSet(
     if (isPhysicalFavored(c)) value += multiplier;
 
     if (set.pieces === 4) {
-      if (c.bonusAbilities.includes('Self-damage')) value += multiplier;
-      if (c.bonusAbilities.includes('Self-heal')) value += multiplier;
-      if (c.bonusAbilities.includes('Bond of Life')) value += multiplier;
+      if (c.can('Self-damage', 'Self-heal', 'Bond of Life')) value += multiplier;
       if (c.playstyle?.onField) value += multiplier + critModifier(36);
     }
 
@@ -821,11 +824,11 @@ export const NoblesseOblige = new ArtifactSet(
   (c, set) => {
     let value = 0;
 
-    if (c.playstyle?.prioritizesTalents('Burst/Ult')) value += multiplier;
-    if (set.pieces === 4) {
-      value += multiplier;
+    if (c.playstyle?.leadsWithTalent('Burst/Ult')) value += multiplier;
+    if (set.pieces === 4 && c.playstyle?.leadsWithTalent('Burst/Ult')) {
+      value += multiplier * 2;
 
-      if (!c.playstyle?.onField) value += multiplier;
+      if (!c.playstyle.onField) value += multiplier;
       if (c.bonusAbilities.toString().includes('Buff ATK')) value += multiplier;
     }
 
@@ -880,7 +883,7 @@ export const ObsidianCodex = new ArtifactSet(
       if (c.can('Off-field Damage')) value += multiplier;
     }
 
-    if (set.pieces === 4) value += multiplier + critModifier(40);
+    if (set.pieces === 4 && c.bonusAbilities.includes('Nightsouls Blessing')) value += multiplier + critModifier(40);
 
     return value;
   }
@@ -998,10 +1001,8 @@ export const ScarletProof = new ArtifactSet(
     let value = 0;
 
     if (c.playstyle?.needsStat('ATK')) value += multiplier;
-    if (set.pieces === 4) {
-      value += multiplier + critModifier(16);
-
-      if (c.canTrigger('Stellar-Swirl')) value += getReactionModifier(c, 'Stellar-Swirl');
+    if (set.pieces === 4 && c.canTrigger('Stellar-Swirl')) {
+      value += getReactionModifier(c, 'Stellar-Swirl') + critModifier(16);
     }
 
     return value;
@@ -1133,8 +1134,8 @@ export const TenacityOfTheMillelith = new ArtifactSet(
   true,
   (c, set) => {
     let value = 0;
-    
     if (c.playstyle?.talentStats.includes('HP')) value += multiplier;
+    
     if (set.pieces === 4 && !c.playstyle?.onField) value += multiplier * 2;
 
     return value;
@@ -1169,8 +1170,6 @@ export const ThunderingFury = new ArtifactSet(
   (c, set) => {
     let value = 0;
     if (c.element === 'Electro') value += multiplier;
-    else value -= multiplier;
-
     if (set.pieces !== 4) return value;
 
     if (c.canTrigger('Overloaded')) value += getReactionModifier(c, 'Overloaded');
@@ -1329,11 +1328,9 @@ export const VourukashasGlow = new ArtifactSet(
     let value = 0;
     if (c.playstyle?.needsStat('HP')) value += multiplier;
 
-    if (set.pieces === 4) {
-      if (c.playstyle?.prioritizesTalents('Skill/Ability')) value += multiplier;
-      if (c.playstyle?.prioritizesTalents('Burst/Ult')) value += multiplier;
+    if (set.pieces === 4 && c.playstyle?.needsStat('HP')) {
+      if (c.playstyle.prioritizesTalents('Skill/Ability', 'Burst/Ult')) value += multiplier;
       if (c.can('Self-damage')) value += multiplier;
-      if (!c.playstyle?.onField) value += multiplier;
     }
 
     return value;

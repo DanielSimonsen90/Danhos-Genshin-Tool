@@ -6,11 +6,10 @@ export type LastResult = {
 
 export type SetPieces = 2 | 4;
 
-interface BaseEntry {
+export interface BaseEntry {
   twoPieceScore: number;
   fourPieceScore: number;
   score: number;
-  bestPieces: SetPieces;
   included: boolean;
 }
 

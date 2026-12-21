@@ -1,7 +1,7 @@
-.artifact-recommended-characters {
+.recommendation-tabs {
   flex: 1 1 100%;
 
-  >h3 {
+  >:is(h3, h4) {
     display: flex;
     align-items: center;
     gap: .5ch;
