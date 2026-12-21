@@ -5,24 +5,28 @@ export const useArtifactData = () => useDataStore(({
   findArtifactByName,
   getArtifactsFromDomain,
   getRegionsFromArtifact,
+  getRecommendedCharactersForArtifactSet,
 }) => ({
   ArtifactsData, Artifacts, ArtifactNames,
   findArtifactByName,
   getArtifactsFromDomain,
   getRegionsFromArtifact,
+  getRecommendedCharactersForArtifactSet,
 }));
 export const useCharacterData = () => useDataStore(({
   CharactersData, Characters, CharacterNames,
   findCharacterByName,
   getCharactersUsingArtifact,
   getCharactersUsingMaterial,
-  getRecommendedCharactersForWeapon
+  getRecommendedCharactersForWeapon,
+  getRecommendedArtifactSetsForCharacter,
 }) => ({
   CharactersData, Characters, CharacterNames,
   findCharacterByName,
   getCharactersUsingArtifact,
   getCharactersUsingMaterial,
-  getRecommendedCharactersForWeapon
+  getRecommendedCharactersForWeapon,
+  getRecommendedArtifactSetsForCharacter,
 }));
 export const useDomainData = () => useDataStore(({
   DomainsData, Domains, DomainNames,

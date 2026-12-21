@@ -11,8 +11,10 @@ export default new StoreBuilder()
       artifactRegions: (artifactName: string) => `artifact_regions_${artifactName}`,
       charactersUsingArtifact: (artifactName: string) => `characters_using_artifact_${artifactName}`,
       domainsFromArtifact: (artifactName: string) => `domains_from_artifact_${artifactName}`,
+      recommendedCharactersForArtifactSet: (artifactName: string) => `recommended_characters_for_artifact_set_${artifactName}`,
 
       // characterName
+      recommendedArtifactSetsForCharacter: (characterName: string) => `recommended_artifact_sets_for_character_${characterName}`,
       signatureWeaponFor: (characterName: string) => `signature_weapon_for_${characterName}`,
       recommendedWeaponsForCharacter: (characterName: string) => `recommended_weapons_for_character_${characterName}`,
 

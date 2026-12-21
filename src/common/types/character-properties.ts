@@ -4,8 +4,8 @@ import type { Reaction, TeyvatRegion, Element, LunarReaction } from "./genshin";
 export type TalentType = 'Normal/Press' | 'Charged/Hold' | 'Plunging/Press' | 'Skill/Ability' | 'Burst/Ult';
 export type BonusAbilityBase = (
   | 'Off-field Damage' 
-  | 'Shield' | 'Heal' | 'Self-heal' | 'Bond of Life' 
-  | 'Nightsouls Blessing' | `Serpent's Subtlety`  
+  | 'Shield' | 'Heal' | 'Self-heal' | 'Self-damage' | 'Bond of Life' 
+  | 'Nightsouls Blessing' | `Serpent's Subtlety` | 'Ignores Energy'
   | 'Pneuma' | 'Ousia' | `Enables ${LunarReaction | StellarReaction} Reaction`
   | 'Increases Moonsign'
   | 'Grouping'

@@ -17,6 +17,11 @@ export class CharacterPlaystyle {
     return talentTypes.some(talentType => clone.includes(talentType));
   }
 
+  /** Whether the given talent is the character's first, mandatory talent priority. */
+  public leadsWithTalent(talentType: TalentType): boolean {
+    return this.talentPriorities[0] === talentType;
+  }
+
   public needsStat(talentStat: TalentStatName): boolean {
     return this.talentStats.includes(talentStat);
   }

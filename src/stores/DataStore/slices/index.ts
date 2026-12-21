@@ -8,6 +8,7 @@ import mobsSlice from "./models/mobs.slice";
 import weaponsSlice from "./models/weapons.slice";
 
 import artifactCharacterSlice from "./relationships/artifact-character.slice";
+import artifactCharacterRecommendationSlice from "./relationships/artifact-character-recommendation.slice";
 import artifactDomainSlice from "./relationships/artifact-domain.slice";
 import artifactMaterialSlice from "./relationships/artifact-material.slice";
 import artifactRegionSlice from "./relationships/artifact-region.slice";
@@ -27,6 +28,7 @@ export default new StoreBuilder()
   .addSlice(weaponsSlice)
 
   .addSlice(artifactCharacterSlice)
+  .addSlice(artifactCharacterRecommendationSlice)
   .addSlice(artifactDomainSlice)
   .addSlice(artifactMaterialSlice)
   .addSlice(artifactRegionSlice)
