@@ -28,3 +28,31 @@ export const ShatteredStabilityAnchor = new MobDrop(
   'Snezhnaya',
   Rarity.Epic
 );
+
+export const DamagedFlint = new MobDrop(
+  'Damaged Flint',
+  `A flint that is damaged, yet clearly has been carefully preserved.\nIt is said that Aberrant Chimeric Monsters retain some of the traits of their constituent creatures. For instance, their soft-bodied parts may instinctively seek out hard materials to form an almost indestructible shell, while the parts resembling sea otters naturally retain a favorite stone, holding on to it until they have no choice but to let go of the little pocket beneath their armpit.`,
+  'Snezhnaya',
+  Rarity.Epic
+);
+
+export const EffulgentIllusionsArmor = new MobDrop(
+  `Effulgent Illusion's Armor`,
+  `Armor that fell from the body of the Matrix of Eternally Transcendent Algorithms after it was subdued.\nThe armor of illusion is both a wall and a prison, the armor of righteousness and the cloak of vengeance. For it repays each according to their deeds, so that from the setting of the sun, the name of the king of the heavens shall be feared, and from the rising of the sun, the glory of heaven's supreme truth shall be revered.`,
+  'Snezhnaya',
+  Rarity.Legendary
+);
+
+export const EffulgentIllusionsCrown = new MobDrop(
+  `Effulgent Illusion's Crown`,
+  `A crown that fell from the brow of the Matrix of Eternally Transcendent Algorithms after it was subdued.\nThe crown of illusion is both truth and delusion, both the helmet of salvation and a splendor that beguiles the world. For it shall proclaim the name of the One upon the throne among all nations, uphold all things through the commands of divine power, and exalt the One upon the throne above all existence in this heaven and earth.`,
+  'Snezhnaya',
+  Rarity.Legendary
+);
+
+export const EffulgentIllusionsEssence = new MobDrop(
+  `Effulgent Illusion's Essence`,
+  `The essence that emerged from the core of the Matrix of Eternally Transcendent Algorithms after it was subdued.\nThe essence of illusion is both past and future, both the fading memories of countless millennia and the designs that lead to the end of the world. For it understands that the small realm cradled in that cold embrace has now become more important than the entire universe.`,
+  'Snezhnaya',
+  Rarity.Legendary
+);

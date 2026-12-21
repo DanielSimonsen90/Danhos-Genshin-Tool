@@ -1,7 +1,7 @@
 import { WorldBoss } from "@/common/models/mobs/Boss";
 import { Adventurer, Berserker, GladiatorsFinale, Instructor, LuckyDog, PrayersOfIllumination, PrayersOfSpringtime, TheExile, WanderersTroupe } from "@/data/artifact-sets";
 import { ElementalCrystals } from "@/data/materials/drops/crystals";
-import { UnscorchedBlossomBranch, SeveredTailOfTheSkyRoamer, VagabondsCrackedArmor, ShatteredStabilityAnchor } from '@/data/materials/drops/snezhnaya';
+import { UnscorchedBlossomBranch, SeveredTailOfTheSkyRoamer, VagabondsCrackedArmor, ShatteredStabilityAnchor, DamagedFlint } from '@/data/materials/drops/snezhnaya';
 
 export const ImmortalConstruct = new WorldBoss(
   `Immortal Construct`,
@@ -50,6 +50,20 @@ export const Wavebinder = new WorldBoss(
   [
     ShatteredStabilityAnchor,
     ...ElementalCrystals.Hydro.getCraftingTreeAsMaterials(),
+    GladiatorsFinale,
+    WanderersTroupe,
+    Berserker, TheExile, PrayersOfSpringtime, LuckyDog,
+  ]
+);
+
+export const ChimericShellspinner = new WorldBoss(
+  `Chimeric Shellspinner`,
+  `An aberrant chimeric monster, a product of bio-alchemy abandoned in the coastal waters.\nThe sole survivor of its forsaken kind, it escaped death by sheer chance. Ever since, it has harbored nothing but a deep-seated hatred for the land-dwellers who created it.`,
+  'Snezhnaya',
+  [
+    DamagedFlint,
+    ...ElementalCrystals.Cryo.getCraftingTreeAsMaterials(),
+    ...ElementalCrystals.Pyro.getCraftingTreeAsMaterials(),
     GladiatorsFinale,
     WanderersTroupe,
     Berserker, TheExile, PrayersOfSpringtime, LuckyDog,

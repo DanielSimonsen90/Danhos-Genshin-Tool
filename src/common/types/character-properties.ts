@@ -102,6 +102,8 @@ export type PassiveTalent = (
   | `When Sandrone is in the party, you will gain additional snack rewards when turning in Daily Commissions with Katheryne.`
   | `When using Sprint or Jump outside of combat, enter Coursing state; consumes stamina to hover mid-air`
   | `Sings instead of playing instruments when playing instruments.`
+  | `Party members gradually restore HP while out of combat in Snezhnaya (excluding Nod-Krai), but not in Domains, Trounce Domains or the Spiral Abyss. While Anastasya is in the party, the Eye of Graeae does not lose energy, and its energy is immediately replenished to 30% if it is below 30%.`
+  | `In Sheer Cold environments, party members gain the Swift Stride effect: Movement SPD is increased by 10% and Stamina consumption is decreased by 10%. Does not take effect in Domains, Trounce Domains or the Spiral Abyss.`
 );
 
 export type TriggerableReactionFilter = 'all' | 'playstyle-based';

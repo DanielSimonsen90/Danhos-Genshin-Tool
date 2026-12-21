@@ -29,7 +29,7 @@ export const ADayCarvedFromRisingWinds = new ArtifactSet(
   "After NA/CA/Skill/Burst hit opponent, gain Blessing of Pastoral Winds for 6s: ATK +25%. If equipping character completed Witch's Homework, Blessing of Pastoral Winds upgraded to Resolve of Pastoral Winds; CRIT Rate of character additional +20%. Can be triggered off-field.",
   Rarity.Legendary,
   [Domains.MoonchildsTreasure.name],
-  false,
+  true,
   (c, set) => {
     let value = 0;
     if (c.playstyle?.needsStat('ATK')) value += multiplier;
@@ -86,7 +86,7 @@ export const AubadeOfMorningstarAndMoon = new ArtifactSet(
   "When equipping character is off-field, Lunar Reaction DMG +20%. When Moonsign is at least Ascendant Gleam, Lunar Reaction DMG additionally +40%. Effect cleared after character is on field for more than 3s.",
   Rarity.Legendary,
   [Domains.MoonchildsTreasure.name],
-  false,
+  true,
   (c, set) => {
     let value = 0;
 
@@ -358,6 +358,54 @@ export const EmblemOfSeveredFate = new ArtifactSet(
     }
     return value;
   }
+);
+
+/**
+ * @two Energy Recharge +20%
+ * @four Skill/Burst DMG +25%. May gain new blessings once the Xiao Lanterns rise high in the sky once more...
+ */
+export const EmpyreanSojourn = new ArtifactSet(
+  "Empyrean Sojourn",
+  "Energy Recharge +20%",
+  "Skill/Burst DMG +25%. May gain new blessings once the Xiao Lanterns rise high in the sky once more...",
+  Rarity.Legendary,
+  [Domains.ShadowTarnishedScars.name],
+  false,
+  (c, set) => {
+    let value = 0;
+
+    if (c.playstyle?.talentStats.includes('Energy Recharge')) value += multiplier;
+    if (set.pieces === 4 && c.playstyle?.prioritizesTalents('Skill/Ability', 'Burst/Ult')) value += multiplier;
+
+    return value;
+  },
+);
+
+/**
+ * @two ATK +18%
+ * @four Gain 1 Starspark when using NA/Skill/Burst. Max 2 stacks. While holding at least 1 Starspark, gain Undying Radiance: Cryo DMG CRIT Rate +20%; additional +20% if DMG is Stellar Glimmer reaction DMG. Lose 1 Starspark every 3s while on field. Undying Radiance ends when all Starsparks are extinguished.
+ */
+export const EpochalAdvent = new ArtifactSet(
+  "Epochal Advent",
+  "ATK +18%",
+  "Gain 1 Starspark when using NA/Skill/Burst. Max 2 stacks. While holding at least 1 Starspark, gain Undying Radiance: Cryo DMG CRIT Rate +20%; additional +20% if DMG is Stellar Glimmer reaction DMG. Lose 1 Starspark every 3s while on field. Undying Radiance ends when all Starsparks are extinguished.",
+  Rarity.Legendary,
+  [Domains.ShadowTarnishedScars.name],
+  false,
+  (c, set) => {
+    let value = 0;
+
+    if (c.playstyle?.talentStats.includes('ATK')) value += multiplier;
+    if (set.pieces === 4) {
+      if (c.element === 'Cryo') {
+        value += multiplier;
+
+        if (c.canTrigger('Stellar')) value += getReactionModifier(c, 'Stellar');
+      }
+    }
+    
+    return value;
+  },
 );
 
 /**
@@ -745,6 +793,7 @@ export const MartialArtist = new ArtifactSet(
     Domains.TheLostValley.name,
     Domains.MoltenIronFortress.name,
     Domains.WaterfallWen.name,
+    Domains.ShadowTarnishedScars.name
   ],
   false,
   (c, set) => {

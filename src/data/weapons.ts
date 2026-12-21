@@ -861,6 +861,35 @@ export const BladeOfAtonement = new Weapon(
   }
 );
 
+export const BlazingLionfang = new Weapon(
+  'Blazing Lionfang',
+  {
+    value: `After the equipping character has been off-field for at least 5s, they gain the Revitalizing Spark effect: ATK is increased by $0. Switching them on-field while in combat will deal AoE DMG to nearby opponents equal to $1 of the equipping character's ATK, and this can be triggered once every 14s. The Revitalizing Spark effect will be canceled after the character has been on-field for more than 10s.`,
+    refinements: [
+      '20/25/30/35/40%',
+      '280/350/420/490/560%',
+    ]
+  },
+  'Claymore',
+  Rarity.Epic,
+  510,
+  'Energy Recharge',
+  45.9,
+  [
+    WeaponAscensionMaterials.BlazingSacrificialHearts,
+    Drops.SnowbornHeartshard,
+    Drops.ChimericCore
+  ],
+  'Event',
+  ({ playstyle, score }) => {
+    if (playstyle.needsStat('ATK')) score += MODIFIERS.STAT;
+    if (playstyle.needsStat('Energy Recharge')) score += MODIFIERS.STAT;
+    if (playstyle.onField) score += MODIFIERS.FIELD;
+
+    return score;
+  }
+);
+
 export const BloodsoakedRuins = new Weapon(
   'Bloodsoaked Ruins',
   {
@@ -5370,6 +5399,37 @@ export const SilverLight = new Weapon(
   }
 );
 
+export const Silverdawn = new Weapon(
+  'Silverdawn',
+  {
+    value: `The equipping character gains White Crown's Bequest for 6s after using an Elemental Skill or Elemental Burst, increasing their ATK by $0 and Stellar Glimmer reaction CRIT DMG by $0. Its duration is extended by 3s when the equipping character triggers a Stellar Glimmer reaction or deals Stellar Glimmer reaction DMG while White Crown's Bequest is active. This extension can occur once every 0.1s, up to 8 times per instance of White Crown's Bequest. Additionally, the equipping character regenerates $1 Elemental Energy when they trigger a Stellar Glimmer reaction or deal Stellar Glimmer reaction DMG, up to once every 18s. These effects can be triggered even when the equipping character is off-field.`,
+    refinements: [
+      '40/52/64/76/88%',
+      '10/10.5/11/11.5/12',
+    ]
+  },
+  'Bow',
+  Rarity.Legendary,
+  674,
+  'Crit DMG',
+  44.1,
+  [
+    WeaponAscensionMaterials.TheFrostEmperorsRevival,
+    Drops.SnowbornHeartshard,
+    Drops.EtherealGlimmershard
+  ],
+  'Wish',
+  ({ playstyle, score, character }) => {
+    if (playstyle.needsStat('ATK')) score += MODIFIERS.STAT;
+    if (playstyle.prioritizesTalents('Skill/Ability', 'Burst/Ult')) score += MODIFIERS.TALENT;
+    if (character.canTrigger('Stellar')) score += getReactionModifier(character, playstyle, 'Stellar');
+    if (!playstyle.onField) score += MODIFIERS.FIELD;
+
+    return score;
+  },
+  cs => cs.Anastasya,
+);
+
 export const SilvershowerHeartstrings = new Weapon(
   'Silvershower Heartstrings',
   {
@@ -6718,6 +6778,36 @@ export const TomeOfTheEternalFlow = new Weapon(
     return score;
   },
   cs => cs.Neuvillette
+);
+
+export const TorrentsOfSpring = new Weapon(
+  'Torrents of Spring',
+  {
+    value: `The equipping character's ATK is increased by $0, and they gain "Attendant's Measure" for 15s: When their Electro attacks hit opponents, the Stellar-Conduct reaction DMG dealt by the active party member is increased by $1. While this effect is active, hits from the equipping character's attacks that trigger Stellar-Conduct or are considered to deal Stellar-Conduct reaction DMG enhance the effect, granting the equipping character an additional $0 ATK and the active party member an additional $1 Stellar-Conduct reaction DMG bonus. These effects can be triggered even when the equipping character is off-field.`,
+    refinements: [
+      '16/20/24/28/32%',
+      '20/25/30/35/40%',
+    ]
+  },
+  'Claymore',
+  Rarity.Legendary,
+  741,
+  'ATK',
+  16.5,
+  [
+    WeaponAscensionMaterials.RiseOfThePaleStarArmy,
+    Drops.AccretedFragment,
+    Drops.ChimericCore
+  ],
+  'Wish',
+  ({ playstyle, score, character }) => {
+    if (playstyle.needsStat('ATK')) score += MODIFIERS.STAT;
+    if (character.canTrigger('Stellar-Conduct')) score += getReactionModifier(character, playstyle, 'Stellar-Conduct');
+    if (character.element === 'Electro') score += MODIFIERS.BONUS_ABILITY;
+
+    return score;
+  },
+  cs => cs.Danica,
 );
 
 export const ToukabouShigure = new Weapon(

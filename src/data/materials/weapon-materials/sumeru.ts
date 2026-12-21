@@ -5,7 +5,7 @@ import { TowerOfAbjectPride } from "@/data/domains/domain-of-forgery";
 export const CopperTalismanOfTheForestDew = WeaponAscensionMaterial.create(
   {
     [Rarity.Uncommon]: `Copper Talisman of the Forest Dew`,
-    [Rarity.Rare]: `Icon Talisman of the Forest Dew`,
+    [Rarity.Rare]: `Iron Talisman of the Forest Dew`,
     [Rarity.Epic]: `Silver Talisman of the Forest Dew`,
     [Rarity.Legendary]: `Golden Talisman of the Forest Dew`,
   },
